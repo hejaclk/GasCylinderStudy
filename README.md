@@ -115,17 +115,6 @@ The summary line `Train / val split` tells the reason: images missing/invalid, e
 
 ---
 
-## Notes for explaining the design (interview)
-
-- **Idempotent**: a rerun never overwrites or re-downloads valid images, so it can be repeated safely.
-- **Exact-case filenames**: macOS ignores filename case, so the script compares names exactly. A file `img_062.jpg` where Excel says `IMG_062.jpg` is reported (not silently accepted, not overwritten).
-- **No leakage**: duplicates are clustered (union-find) and a cluster always lands in one split.
-- **Reproducible split**: seeded random search over many assignments, keeping the one with exact class counts and the most balanced Sample Category mix.
-- **Honest failure handling**: lower-resolution fallbacks are limited to Wikimedia's official standard thumbnails, only when good enough, and always labelled; no bot-protection bypass, no guessing.
-- `extract_urls.py` is an early stub (it only lists sheet names); `prepare_dataset.py` replaces it.
-
----
-
 # After annotation (Label Studio)
 
 | Script | Purpose |
