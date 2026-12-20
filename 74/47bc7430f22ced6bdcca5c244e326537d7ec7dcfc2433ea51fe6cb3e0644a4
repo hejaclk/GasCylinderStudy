@@ -1,0 +1,117 @@
+.gitignore
+  s_1659305399bbfc::t_d081e3858f03da 1-7
+README.md
+  s_1659305399bbfc::t_dc5f9a4b91f03f 1-218
+analyze_attributes.py
+  s_1659305399bbfc::t_725e3032e76bf6 1-185
+dataset/classes.txt
+  s_1659305399bbfc::t_d760220ad899eb 1
+dataset/dataset.yaml
+  s_1659305399bbfc::t_6e6c124bcdad43 1-7
+dataset/labels/train/img_001.txt
+  s_1659305399bbfc::t_974560a50bd8e1 1
+dataset/labels/train/img_002.txt
+  s_1659305399bbfc::t_c011e7f8e8f993 1-3
+dataset/labels/train/img_003.txt
+  s_1659305399bbfc::t_967461ff4b0ac7 1
+dataset/labels/train/img_004.txt
+  s_1659305399bbfc::t_14d74943b8c689 1
+dataset/labels/train/img_006.txt
+  s_1659305399bbfc::t_21151935031532 1
+dataset/labels/train/img_008.txt
+  s_1659305399bbfc::t_e2b18006ef9ab3 1-2
+dataset/labels/train/img_009.txt
+  s_1659305399bbfc::t_895a27f50f372f 1-2
+dataset/labels/train/img_010.txt
+  s_1659305399bbfc::t_5c0e8cabadd27e 1-2
+dataset/labels/train/img_011.txt
+  s_1659305399bbfc::t_4d9be833955357 1
+dataset/labels/train/img_012.txt
+  s_1659305399bbfc::t_49ab5dfbd3880c 1-4
+dataset/labels/train/img_013.txt
+  s_1659305399bbfc::t_bb9d796eead80c 1-7
+dataset/labels/train/img_014.txt
+  s_1659305399bbfc::t_b1177849ca92e3 1-6
+dataset/labels/train/img_016.txt
+  s_1659305399bbfc::t_0225d894ca812c 1-4
+dataset/labels/train/img_017.txt
+  s_1659305399bbfc::t_8b5260fe0cf246 1-2
+dataset/labels/train/img_018.txt
+  s_1659305399bbfc::t_56a19d39f0555a 1-2
+dataset/labels/train/img_019.txt
+  s_1659305399bbfc::t_0cbd78627c3638 1-6
+dataset/labels/train/img_020.txt
+  s_1659305399bbfc::t_4fa8ce16a21bd6 1-8
+dataset/labels/train/img_022.txt
+  s_1659305399bbfc::t_163e4d79cee37c 1
+dataset/labels/train/img_024.txt
+  s_1659305399bbfc::t_61725c34f6e821 1-3
+dataset/labels/train/img_025.txt
+  s_1659305399bbfc::t_d3f42078ddf908 1-2
+dataset/labels/val/img_005.txt
+  s_1659305399bbfc::t_fd2d12cfda4982 1
+dataset/labels/val/img_007.txt
+  s_1659305399bbfc::t_93591c75cf78e4 1-3
+dataset/labels/val/img_015.txt
+  s_1659305399bbfc::t_a04eb9942dcd31 1-2
+dataset/labels/val/img_021.txt
+  s_1659305399bbfc::t_c8c87ec21b1942 1-5
+dataset/labels/val/img_023.txt
+  s_1659305399bbfc::t_f300b90558f3ad 1-2
+import_labels.py
+  s_1659305399bbfc::t_29a6e5a50fa668 1-190
+make_variant.py
+  s_1659305399bbfc::t_c15667f513e3cf 1-204
+metadata/box_attributes.csv
+  s_1659305399bbfc::t_e0fb87381fd0ab 1-73
+metadata/download_report.csv
+  s_1659305399bbfc::t_5b6d97b8e55434 1-31
+metadata/exact_duplicates.csv
+  s_1659305399bbfc::t_80ee39f91e56ca 1
+metadata/image_level_check.csv
+  s_1659305399bbfc::t_9ba2fa6712050f 1-31
+metadata/image_urls.csv
+  s_1659305399bbfc::t_d29146b47bd12f 1-31
+metadata/labelstudio_export.json
+  s_1659305399bbfc::t_216902935c6df1 1
+metadata/labelstudio_export_previous.json
+  s_1659305399bbfc::t_febf5c4a378966 1
+metadata/manifest.csv
+  s_1659305399bbfc::t_f68501543d3fc4 1-31
+metadata/manual_downloads.csv
+  s_1659305399bbfc::t_98c3bcb5d047df 1
+metadata/near_duplicates.csv
+  s_1659305399bbfc::t_b9ac67425e96fe 1
+metadata/run_summary.json
+  s_1659305399bbfc::t_7007a9502a77f7 1-36
+metadata/validation_report.json
+  s_1659305399bbfc::t_eafdcf061ea4c5 1-62
+metadata/validation_report.txt
+  s_1659305399bbfc::t_a5d756be2c7113 1-43
+metadata/validation_report_demo.txt
+  s_1659305399bbfc::t_ac2930b16efbb9 1-53
+metadata/variants_report.csv
+  s_1659305399bbfc::t_9ce98cc40ccaa2 1-7
+prepare_dataset.py
+  s_1659305399bbfc::t_2a84cd2f9801ce 1-1112
+review/presentation_notes.md
+  s_1659305399bbfc::t_72dc45fcebb221 1-169
+validate_dataset.py
+  s_1659305399bbfc::t_9f4c396fd034e2 1-471
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "7447bc7430f22ced6bdcca5c244e326537d7ec7dcfc2433ea51fe6cb3e0644a4",
+  "prompts": {},
+  "sessions": {
+    "s_1659305399bbfc": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0675191e-479f-4cb7-94ec-9523e183b42a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Heja Colak Akkaya <hejaclk@users.noreply.github.com>"
+    }
+  }
+}
