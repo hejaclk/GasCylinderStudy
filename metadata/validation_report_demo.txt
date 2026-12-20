@@ -1,0 +1,53 @@
+========================================================================
+DATASET VALIDATION REPORT  -  /var/folders/fq/tntw6v8j0159143sxs5gqwph0000gp/T/tmpdo17byqc/dataset_demo
+========================================================================
+DEMO MODE - temporary copy, real dataset untouched. Planted issues:
+  * tiny box             -> appended to labels/train/img_001.txt
+  * duplicate box        -> first line repeated in labels/train/img_002.txt
+  * corrupt image        -> images/train/img_003.jpg cut to 2000 bytes
+  * EXIF rotation       -> images/train/img_004.jpg saved with orientation tag 6
+========================================================================
+SUMMARY
+  Classes                  : 0 = gas_cylinder
+  Total images             : 30
+  Total bounding boxes     : 74
+  Positive images          : 25   (at least one box)
+  Negative images          : 5   (empty label file)
+
+  TRAIN / VAL SPLIT
+  split    images   share  positive  negative   boxes
+  train        24     80%        20         4      61
+  val           6     20%         5         1      13
+  total        30    100%        25         5      74
+
+  Boxes per positive image : min 1, max 8, mean 2.96
+  Box sizes (COCO)         : small 1, medium 1, large 71
+  Boxes touching border    : 9   (likely truncated objects)
+========================================================================
+POTENTIAL ISSUES (flags)
+  Extremely tiny boxes (< 20 px)                : 1  <-- WARNING
+  Duplicate box coordinates                     : 1  <-- WARNING
+  Corrupt image files                           : 1  <-- ERROR
+  other checks:
+  Near-duplicate boxes (IoU >= 0.9)             : 0
+  Boxes covering >= 95% of the image            : 0
+  Images without a label file                   : 0
+  Label files without an image                  : 0
+  Malformed label lines                         : 0
+  Undefined class IDs                           : 0
+  Values outside [0, 1]                         : 0
+  Width or height <= 0                          : 0
+  Boxes extending outside the image             : 0
+  Same image in train and val                   : 0
+  Identical image twice                         : 0
+  dataset.yaml problems                         : 0
+  Images with EXIF rotation tag                 : 1  <-- WARNING
+========================================================================
+ERRORS: 1
+  - [train] corrupt image img_003.jpg: OSError: Truncated File Read
+WARNINGS: 3
+  - [train] img_001.txt:2 extremely tiny box 2x1px (< 20px)
+  - [train] img_002.txt lines 1&4: duplicate box coordinates
+  - [train] img_004.jpg has EXIF orientation 6: viewers rotate it, so boxes may be misplaced
+========================================================================
+RESULT: FAILED - fix the errors above (exit code 1)

@@ -1,0 +1,43 @@
+========================================================================
+DATASET VALIDATION REPORT  -  <project folder>/dataset
+========================================================================
+SUMMARY
+  Classes                  : 0 = gas_cylinder
+  Total images             : 30
+  Total bounding boxes     : 72
+  Positive images          : 25   (at least one box)
+  Negative images          : 5   (empty label file)
+
+  TRAIN / VAL SPLIT
+  split    images   share  positive  negative   boxes
+  train        24     80%        20         4      59
+  val           6     20%         5         1      13
+  total        30    100%        25         5      72
+
+  Boxes per positive image : min 1, max 8, mean 2.88
+  Box sizes (COCO)         : small 0, medium 1, large 71
+  Boxes touching border    : 9   (likely truncated objects)
+========================================================================
+POTENTIAL ISSUES (flags)
+  Extremely tiny boxes (< 20 px)                : 0
+  Duplicate box coordinates                     : 0
+  Corrupt image files                           : 0
+  other checks:
+  Near-duplicate boxes (IoU >= 0.9)             : 0
+  Boxes covering >= 95% of the image            : 0
+  Images without a label file                   : 0
+  Label files without an image                  : 0
+  Malformed label lines                         : 0
+  Undefined class IDs                           : 0
+  Values outside [0, 1]                         : 0
+  Width or height <= 0                          : 0
+  Boxes extending outside the image             : 0
+  Same image in train and val                   : 0
+  Identical image twice                         : 0
+  dataset.yaml problems                         : 0
+  Images with EXIF rotation tag                 : 0
+========================================================================
+ERRORS: 0
+WARNINGS: 0
+========================================================================
+RESULT: PASSED

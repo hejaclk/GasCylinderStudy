@@ -1,0 +1,62 @@
+{
+  "dataset": "<project folder>/dataset",
+  "classes": {
+    "0": "gas_cylinder"
+  },
+  "total_images": 30,
+  "total_boxes": 72,
+  "positive_images": 25,
+  "negative_images": 5,
+  "splits": {
+    "train": {
+      "images": 24,
+      "positive": 20,
+      "negative": 4,
+      "boxes": 59
+    },
+    "val": {
+      "images": 6,
+      "positive": 5,
+      "negative": 1,
+      "boxes": 13
+    }
+  },
+  "boxes_per_class": {
+    "gas_cylinder": 72
+  },
+  "boxes_per_positive_image": {
+    "min": 1,
+    "max": 8,
+    "mean": 2.88
+  },
+  "box_sizes_coco": {
+    "small": 0,
+    "medium": 1,
+    "large": 71
+  },
+  "boxes_touching_image_border": 9,
+  "settings": {
+    "min_box_px": 20,
+    "dup_iou": 0.9
+  },
+  "issue_counts": {
+    "tiny_box": 0,
+    "duplicate_box": 0,
+    "corrupt_image": 0,
+    "near_duplicate_box": 0,
+    "huge_box": 0,
+    "missing_label": 0,
+    "orphan_label": 0,
+    "bad_format": 0,
+    "unknown_class": 0,
+    "out_of_range": 0,
+    "non_positive_size": 0,
+    "outside_image": 0,
+    "leakage": 0,
+    "duplicate_image": 0,
+    "config": 0,
+    "exif_rotation": 0
+  },
+  "errors": [],
+  "warnings": []
+}
