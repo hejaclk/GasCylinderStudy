@@ -15,8 +15,7 @@ The Excel file is only read, **never modified**.
 
 ---
 
-## Folder structure (created automatically if missing)
-
+## Folder structure 
 ```text
 Wasteer_Project/
 ├── prepare_dataset.py
