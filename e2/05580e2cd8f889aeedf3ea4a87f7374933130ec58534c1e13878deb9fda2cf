@@ -1,0 +1,75 @@
+delivery/dataset/classes.txt
+  s_1659305399bbfc::t_5e92904499848a 1
+delivery/dataset/dataset.yaml
+  s_1659305399bbfc::t_90dd4f74813b28 1-7
+delivery/dataset/labels/train/img_001.txt
+  s_1659305399bbfc::t_b66b513023dd46 1
+delivery/dataset/labels/train/img_002.txt
+  s_1659305399bbfc::t_3c1cf7c970fd0d 1-3
+delivery/dataset/labels/train/img_003.txt
+  s_1659305399bbfc::t_a28fe503e0b221 1
+delivery/dataset/labels/train/img_004.txt
+  s_1659305399bbfc::t_9e84d3c344b0fd 1
+delivery/dataset/labels/train/img_006.txt
+  s_1659305399bbfc::t_c73df547ad32a5 1
+delivery/dataset/labels/train/img_008.txt
+  s_1659305399bbfc::t_543d88646b6dfc 1-2
+delivery/dataset/labels/train/img_009.txt
+  s_1659305399bbfc::t_753d0546b2b5da 1-2
+delivery/dataset/labels/train/img_010.txt
+  s_1659305399bbfc::t_bf94742a09ab8d 1-2
+delivery/dataset/labels/train/img_011.txt
+  s_1659305399bbfc::t_7374bb57100517 1
+delivery/dataset/labels/train/img_012.txt
+  s_1659305399bbfc::t_fbf9a4b7b81793 1-4
+delivery/dataset/labels/train/img_013.txt
+  s_1659305399bbfc::t_3d083a8e491ad7 1-7
+delivery/dataset/labels/train/img_014.txt
+  s_1659305399bbfc::t_b9a2aa52f9ccc1 1-6
+delivery/dataset/labels/train/img_016.txt
+  s_1659305399bbfc::t_d2c1e0c58d88c9 1-4
+delivery/dataset/labels/train/img_017.txt
+  s_1659305399bbfc::t_1833c84e47678b 1-2
+delivery/dataset/labels/train/img_018.txt
+  s_1659305399bbfc::t_a7de92d53788b0 1-2
+delivery/dataset/labels/train/img_019.txt
+  s_1659305399bbfc::t_87c0dc5ef5caf3 1-6
+delivery/dataset/labels/train/img_020.txt
+  s_1659305399bbfc::t_3d49b0d239e67b 1-8
+delivery/dataset/labels/train/img_022.txt
+  s_1659305399bbfc::t_d87d5858788a5f 1
+delivery/dataset/labels/train/img_024.txt
+  s_1659305399bbfc::t_9343de0b588fc6 1-3
+delivery/dataset/labels/train/img_025.txt
+  s_1659305399bbfc::t_956c5799844d5f 1-2
+delivery/dataset/labels/val/img_005.txt
+  s_1659305399bbfc::t_c74e462acac7ab 1
+delivery/dataset/labels/val/img_007.txt
+  s_1659305399bbfc::t_dbda1e68a2beb7 1-3
+delivery/dataset/labels/val/img_015.txt
+  s_1659305399bbfc::t_d149a700e7deba 1-2
+delivery/dataset/labels/val/img_021.txt
+  s_1659305399bbfc::t_68ce0462c8649a 1-5
+delivery/dataset/labels/val/img_023.txt
+  s_1659305399bbfc::t_b3a576347b0a6a 1-2
+delivery/requirements.txt
+  s_1659305399bbfc::t_eb02e19096845b 1-11
+delivery/validate_dataset.py
+  s_1659305399bbfc::t_bfd618277217c5 1-471
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "e205580e2cd8f889aeedf3ea4a87f7374933130ec58534c1e13878deb9fda2cf",
+  "prompts": {},
+  "sessions": {
+    "s_1659305399bbfc": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0675191e-479f-4cb7-94ec-9523e183b42a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Heja Colak Akkaya <hejaclk@gmail.com>"
+    }
+  }
+}
