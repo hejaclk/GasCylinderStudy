@@ -1,0 +1,12 @@
+End view
+High Quality
+Low Quality
+Lying
+Negative
+Occlusion
+Positive
+Tilted
+Truncation
+Unknown
+Upright
+gas_cylinder
