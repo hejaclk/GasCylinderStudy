@@ -1,10 +1,10 @@
 {
-  "dataset": "<project folder>/dataset",
+  "dataset": "/Users/heja.colak/Desktop/Wasteer_26Dec/new_test_26december/GasCylinderStudy/dataset",
   "classes": {
     "0": "gas_cylinder"
   },
   "total_images": 30,
-  "total_boxes": 72,
+  "total_boxes": 71,
   "positive_images": 25,
   "negative_images": 5,
   "splits": {
@@ -18,23 +18,23 @@
       "images": 6,
       "positive": 5,
       "negative": 1,
-      "boxes": 13
+      "boxes": 12
     }
   },
   "boxes_per_class": {
-    "gas_cylinder": 72
+    "gas_cylinder": 71
   },
   "boxes_per_positive_image": {
     "min": 1,
     "max": 8,
-    "mean": 2.88
+    "mean": 2.84
   },
   "box_sizes_coco": {
     "small": 0,
-    "medium": 1,
-    "large": 71
+    "medium": 3,
+    "large": 68
   },
-  "boxes_touching_image_border": 9,
+  "boxes_touching_image_border": 11,
   "settings": {
     "min_box_px": 20,
     "dup_iou": 0.9

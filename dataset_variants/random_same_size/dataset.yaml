@@ -1,0 +1,6 @@
+# variant 'random_same_size': random positives, same count as only_hq (control), plus hard negatives
+train: images/train
+val: images/val
+nc: 1
+names:
+  0: gas_cylinder

@@ -1,12 +1,12 @@
 {
-  "started_utc": "2026-12-19T20:42:57+00:00",
-  "finished_utc": "2026-12-19T20:43:00+00:00",
+  "started_utc": "2026-12-26T19:24:30+00:00",
+  "finished_utc": "2026-12-26T19:24:31+00:00",
   "seed": 42,
   "expected_images": 30,
   "downloaded_now": 0,
   "existing_verified": 30,
   "upgraded_to_original": 0,
-  "wikimedia_thumbnails_in_dataset": 0,
+  "existing_dataset_copies": 15,
   "failed_or_missing": 0,
   "verified_images": 30,
   "positive_verified": 25,
@@ -20,7 +20,7 @@
   "near_duplicate_max_distance": 10,
   "flagged_images": {},
   "unexpected_files_in_raw_images": [],
-  "split_status": "created (30 files copied)",
+  "split_status": "created (0 files copied)",
   "split_distribution": {
     "train": {
       "total": 24,

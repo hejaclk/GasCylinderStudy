@@ -1,73 +1,72 @@
 image,split,region_id,x_center,y_center,width,height,object_quality,lq_cause,pose,touches_border
-img_001.jpg,train,_yxgVl8RYU,0.743644,0.707022,0.375908,0.33414,HQ,,Lying,False
-img_002.jpg,train,HPKz5t0qqR,0.139533,0.806552,0.25553,0.349454,HQ,,Upright,False
-img_002.jpg,train,5KlgZsjPeu,0.424482,0.51248,0.408511,0.965679,HQ,,Upright,True
-img_002.jpg,train,KFXFX72cCO,0.806095,0.49922,0.337904,0.948518,HQ,,Upright,False
-img_003.jpg,train,-8o0XqTUOV,0.690328,0.471139,0.397816,0.408736,HQ,,Upright,False
-img_004.jpg,train,DzAcswhtSB,0.693937,0.614665,0.060162,0.165367,HQ,,Upright,False
-img_006.jpg,train,JMclWcRbYX,0.402496,0.660686,0.120645,0.24181,HQ,,Tilted,False
-img_008.jpg,train,B1Z0ZoLRu2,0.313573,0.601404,0.227769,0.694228,HQ,,Upright,False
-img_008.jpg,train,WGkA2X0YR4,0.590224,0.541342,0.286011,0.823713,HQ,,Upright,False
-img_009.jpg,train,ztjTYOhjVW,0.444909,0.765289,0.064697,0.218182,HQ,,Upright,False
-img_009.jpg,train,1TeXk8hVbq,0.534454,0.767769,0.061884,0.216529,HQ,,Upright,False
-img_010.jpg,train,_cWR1_16eC,0.420242,0.462559,0.24766,0.812793,HQ,,Upright,False
-img_010.jpg,train,zrfRZ6LfUl,0.679602,0.515601,0.274961,0.921997,HQ,,Upright,False
-img_011.jpg,train,_47DM75Jj_,0.318453,0.4961,0.454513,0.939158,HQ,,Upright,False
-img_012.jpg,train,hzBRwoKh10,0.437012,0.698128,0.111154,0.26053,HQ,,Upright,False
-img_012.jpg,train,hAlZL6WTw3,0.50195,0.50234,0.196568,0.127925,HQ,,Lying,False
-img_012.jpg,train,rLvBsHSFX0,0.552847,0.696568,0.104134,0.24181,LQ,Occlusion,Upright,False
-img_012.jpg,train,TRy2XEUFM_,0.366225,0.615445,0.163807,0.195008,LQ,Occlusion,Tilted,False
-img_013.jpg,train,jbAdmYQvcL,0.099335,0.471139,0.157064,0.567863,HQ,,Upright,False
-img_013.jpg,train,iugjwqrRMr,0.270441,0.4922,0.174746,0.531981,HQ,,Tilted,False
-img_013.jpg,train,EaC97MGlib,0.414503,0.50312,0.171626,0.525741,HQ,,Upright,False
-img_013.jpg,train,wkSI5YDpjC,0.555964,0.5039,0.163305,0.521061,HQ,,Upright,False
-img_013.jpg,train,3vBMmwwMsB,0.694305,0.531981,0.165385,0.564743,HQ,,Upright,False
-img_013.jpg,train,F4fAyHmBMu,0.849289,0.546022,0.152903,0.533541,HQ,,Upright,False
-img_013.jpg,train,mcemJH71Fc,0.964226,0.560062,0.070731,0.586583,LQ,Truncation,Upright,True
-img_014.jpg,train,pvyhwEB-xR,0.792137,0.698128,0.043661,0.216849,LQ,Occlusion,Upright,False
-img_014.jpg,train,TLARmZn1nZ,0.833199,0.690328,0.050938,0.23869,HQ,,Upright,False
-img_014.jpg,train,3IlTxF9WPK,0.874261,0.726989,0.039503,0.168487,HQ,,Upright,False
-img_014.jpg,train,WOAaTMPTO1,0.913244,0.724649,0.042622,0.182527,HQ,,Upright,False
-img_014.jpg,train,kaJUecn91H,0.959504,0.722309,0.054057,0.196568,HQ,,Upright,False
-img_014.jpg,train,qB1eA3ArHJ,0.988068,0.720749,0.023863,0.212168,LQ,Truncation,Upright,True
-img_016.jpg,train,xtCQeRnUrl,0.516901,0.708268,0.085283,0.418097,HQ,,Upright,False
-img_016.jpg,train,DAnBSPAd1A,0.623505,0.680187,0.090484,0.374415,HQ,,Upright,False
-img_016.jpg,train,ZdcxdzS0xD,0.731669,0.629485,0.073843,0.304212,HQ,,Upright,False
-img_016.jpg,train,dc3N4qaaPd,0.863235,0.74571,0.122725,0.143526,HQ,,Lying,False
-img_017.jpg,train,i3mig4Rnro,0.467434,0.542122,0.265601,0.634945,HQ,,Tilted,False
-img_017.jpg,train,v0crDvad3R,0.810257,0.332293,0.115835,0.48986,HQ,,Tilted,False
-img_018.jpg,train,SUy41QJ0-Z,0.573908,0.807332,0.583853,0.166927,HQ,,Lying,False
-img_018.jpg,train,lkVzaO5rTm,0.435842,0.461778,0.101794,0.602184,HQ,,Tilted,False
-img_019.jpg,train,FONUghZBud,0.844514,0.921217,0.232969,0.148206,LQ,Truncation,End view,True
-img_019.jpg,train,NeWGqkno5c,0.681227,0.850234,0.189288,0.299532,LQ,Truncation,Upright,True
-img_019.jpg,train,SyRneDZPoS,0.873635,0.75663,0.141446,0.25273,LQ,Occlusion,Upright,False
-img_019.jpg,train,mDYqqEnIZ1,0.425377,0.24571,0.097764,0.266771,LQ,Occlusion,Upright,False
-img_019.jpg,train,LeNX2dm1wd,0.49298,0.272231,0.087363,0.322933,LQ,Occlusion,Upright,False
-img_019.jpg,train,7-w-7zTHoe,0.359854,0.23947,0.087363,0.269891,LQ,Occlusion,Upright,False
-img_020.jpg,train,5FqjVUSWjr,0.171412,0.48908,0.342824,0.160686,HQ,,Lying,True
-img_020.jpg,train,2ZpRF1gsrQ,0.547582,0.630265,0.48908,0.199688,HQ,,Lying,False
-img_020.jpg,train,0wDzXy4Xpk,0.486154,0.406396,0.300702,0.123245,HQ,,Lying,False
-img_020.jpg,train,cYRF1Mwzlv,0.938183,0.525741,0.123635,0.174727,LQ,Truncation,Lying,True
-img_020.jpg,train,72-ps9AQRS,0.931162,0.670827,0.137676,0.112324,LQ,Truncation,Lying,True
-img_020.jpg,train,rtoQEvL6Yq,0.844189,0.49688,0.092434,0.076443,LQ,Occlusion,Lying,False
-img_020.jpg,train,wmoorlJpJt,0.594969,0.483619,0.174337,0.090484,LQ,Occlusion,Lying,False
-img_020.jpg,train,pbdgCNJh25,0.401326,0.476599,0.149766,0.107644,LQ,Occlusion,Lying,False
-img_022.jpg,train,WqI9Qz2wFz,0.521256,0.539002,0.953588,0.921997,LQ,Truncation,End view,True
-img_024.jpg,train,pr7CgrX-h_,0.340239,0.603744,0.345509,0.414977,HQ,,End view,False
-img_024.jpg,train,7nMTmvCZ-D,0.695704,0.602184,0.323256,0.414977,HQ,,End view,False
-img_024.jpg,train,-v6ErbbHqi,0.504795,0.25819,0.332626,0.425897,HQ,,End view,False
-img_025.jpg,train,tdVI6ReGlU,0.301978,0.701248,0.557625,0.594384,LQ,Truncation,Upright,True
-img_025.jpg,train,YQq89o8zhH,0.688344,0.50858,0.522877,0.982839,LQ,Truncation,Upright,True
-img_005.jpg,val,Z5aAdgx0sN,0.509555,0.453978,0.188378,0.5117,HQ,,Tilted,False
-img_007.jpg,val,1jyWAUxFMO,0.305382,0.649766,0.231669,0.095164,HQ,,Lying,False
-img_007.jpg,val,EqRtY-BSu3,0.383775,0.586583,0.210608,0.084243,HQ,,Lying,False
-img_007.jpg,val,06k1MCjf1a,0.416537,0.529641,0.187207,0.073323,HQ,,Lying,False
-img_015.jpg,val,iUVCnJKcV8,0.57373,0.715289,0.404299,0.429017,LQ,Occlusion,Upright,False
-img_015.jpg,val,k31p9xcAFk,0.077121,0.857254,0.149567,0.279251,LQ,Truncation,Upright,True
-img_021.jpg,val,-s_e25N-Ae,0.339148,0.567083,0.079524,0.319813,HQ,,Upright,False
-img_021.jpg,val,B1Ny28Hs4o,0.438553,0.552262,0.077185,0.333853,HQ,,Upright,False
-img_021.jpg,val,0BU2E3yG9Z,0.519247,0.563963,0.093558,0.316693,HQ,,Upright,False
-img_021.jpg,val,-U0QOputjl,0.599941,0.567083,0.072507,0.316693,HQ,,Upright,False
-img_021.jpg,val,r1vDwQbj05,0.744956,0.567863,0.086541,0.321373,HQ,,Upright,False
-img_023.jpg,val,lLEqfA-eTS,0.487259,0.666927,0.329693,0.482059,HQ,,End view,False
-img_023.jpg,val,cQXk7aeMXl,0.895216,0.673167,0.209568,0.653666,LQ,Truncation,End view,True
+img_020.jpg,train,NbFodeW7kr,0.402344,0.479167,0.15039,0.125,LQ,Occlusion,Lying,False
+img_020.jpg,train,fXZWeUjtZ9,0.173824,0.492353,0.347647,0.147059,HQ,,Lying,True
+img_020.jpg,train,IiV3wFanik,0.5488,0.639774,0.484412,0.190588,HQ,,Lying,False
+img_020.jpg,train,229ZVue43k,0.590294,0.484118,0.164118,0.088235,LQ,Occlusion,Lying,False
+img_020.jpg,train,mwqDfMKOlB,0.935,0.527059,0.124706,0.155294,LQ,Truncation,Lying,True
+img_020.jpg,train,mosQsh-Rnr,0.933824,0.67,0.132353,0.114118,LQ,Truncation,Lying,True
+img_020.jpg,train,wy09puhdas,0.505588,0.407647,0.245294,0.128235,LQ,Occlusion,Lying,False
+img_020.jpg,train,lmKSObgSkk,0.845735,0.497647,0.071471,0.077647,LQ,Occlusion,Unknown,False
+img_009.jpg,train,cTKlxXYypz,0.534495,0.771111,0.058828,0.220741,HQ,,Upright,False
+img_009.jpg,train,zXdG61Sn7g,0.443732,0.765926,0.065551,0.222222,HQ,,Upright,False
+img_008.jpg,train,tnbbyiMltZ,0.311765,0.596471,0.229804,0.703529,HQ,,Upright,False
+img_008.jpg,train,ZDiPre9P_7,0.590981,0.543529,0.286275,0.809412,HQ,,Upright,False
+img_005.jpg,val,aZI3clwOz6,0.509118,0.452941,0.183529,0.512941,HQ,,Tilted,False
+img_025.jpg,train,3OtNRaQ5jG,0.302059,0.701765,0.559184,0.596471,LQ,Truncation,Upright,True
+img_025.jpg,train,jdpgrgLg4R,0.7127,0.508235,0.551688,0.983529,LQ,Truncation,Upright,True
+img_023.jpg,val,FgAYb_0dIR,0.493533,0.678235,0.348883,0.495294,HQ,,End view,False
+img_023.jpg,val,dk93n6FnfN,0.894748,0.670588,0.210505,0.651765,LQ,Occlusion|Truncation,End view,True
+img_022.jpg,train,jUtUHVFZ7w,0.525441,0.534118,0.94853,0.929412,LQ,Truncation,End view,True
+img_019.jpg,train,zVsOamRdPh,0.675426,0.849412,0.180427,0.301176,LQ,Occlusion|Truncation,Upright,True
+img_019.jpg,train,1Josr5GjDb,0.874681,0.751176,0.142773,0.231765,LQ,Occlusion,Upright,False
+img_019.jpg,train,hxQ11JfCoY,0.835462,0.923529,0.233781,0.152941,LQ,Truncation,Upright,True
+img_019.jpg,train,PJhfoZTrmA,0.422043,0.240588,0.100412,0.257647,LQ,Occlusion,Upright,False
+img_019.jpg,train,Qo_v_CfRNO,0.504413,0.269412,0.092567,0.327059,LQ,Occlusion,Upright,False
+img_019.jpg,train,IYx7pvOibl,0.36126,0.238244,0.096464,0.265123,LQ,Occlusion,Upright,False
+img_018.jpg,train,ZrXZyuqf_d,0.574853,0.811176,0.572647,0.165882,HQ,,Lying,False
+img_018.jpg,train,oEt7sGV0W3,0.439412,0.461176,0.098823,0.592941,HQ,,Tilted,False
+img_017.jpg,train,9-AeJLk-Ri,0.468529,0.547647,0.27,0.645882,HQ,,Tilted,False
+img_017.jpg,train,UIh6T6HKUP,0.811323,0.332941,0.105,0.496471,LQ,Occlusion,Tilted,False
+img_016.jpg,train,CWwz_Ve355,0.516661,0.707059,0.089377,0.418824,HQ,,Upright,False
+img_016.jpg,train,4wosmvrMjz,0.624854,0.678824,0.090945,0.378824,HQ,,Upright,False
+img_016.jpg,train,XNuk3gH7yY,0.731479,0.631176,0.070561,0.309412,LQ,Occlusion,Upright,False
+img_016.jpg,train,vH6hMoAH9c,0.859664,0.745882,0.121521,0.141176,HQ,,Lying,False
+img_015.jpg,val,sy_ZxcJXZA,0.577038,0.707059,0.417582,0.444706,LQ,Occlusion,Upright,False
+img_014.jpg,train,p-HGs3NHZo,0.792239,0.7,0.047824,0.225882,LQ,Occlusion,Upright,False
+img_014.jpg,train,ePuX56S_Wm,0.834968,0.692941,0.045472,0.24,HQ,,Upright,False
+img_014.jpg,train,mBA365e7wP,0.875736,0.731176,0.045472,0.170588,HQ,,Upright,False
+img_014.jpg,train,ECI3sDVeOz,0.912193,0.725882,0.049392,0.181176,HQ,,Upright,False
+img_014.jpg,train,rqMkhQdVbH,0.957273,0.722353,0.058017,0.192941,HQ,,Upright,False
+img_014.jpg,train,CHS_ktr9FX,0.985104,0.724706,0.029792,0.197647,LQ,Truncation,Upright,True
+img_012.jpg,train,Lo_q6Vhoxa,0.368824,0.606471,0.164118,0.224706,LQ,Occlusion,Tilted,False
+img_012.jpg,train,AdtRvcOrVe,0.438088,0.697647,0.108529,0.261176,HQ,,Upright,False
+img_012.jpg,train,hiO6v8-_d7,0.503382,0.495294,0.182647,0.127059,HQ,,Lying,False
+img_012.jpg,train,KB5l-hdIWd,0.556323,0.691765,0.103235,0.251765,LQ,Occlusion,Upright,False
+img_006.jpg,train,VKmnUwXR9W,0.40102,0.66,0.126225,0.244706,HQ,,Tilted,False
+img_004.jpg,train,U5zvX-Gap7,0.694957,0.616471,0.069613,0.164706,HQ,,Upright,False
+img_001.jpg,train,85VXx3fKwe,0.744706,0.707647,0.384706,0.337647,HQ,,Lying,False
+img_011.jpg,train,bBtYgXv6PV,0.324438,0.5,0.458186,0.941011,HQ,,Upright,False
+img_010.jpg,train,ssTGq-CwcT,0.423104,0.462079,0.259831,0.80618,HQ,,Upright,False
+img_010.jpg,train,Ohej78WZ-1,0.68118,0.514042,0.273878,0.918546,HQ,,Upright,False
+img_002.jpg,train,lWfH8YZZO2,0.137726,0.808287,0.263345,0.355337,HQ,,Upright,False
+img_002.jpg,train,uO6UzPHOMs,0.4268,0.508425,0.399559,0.983151,HQ,,Tilted,True
+img_002.jpg,train,oMWIS1IgSo,0.81198,0.488766,0.337507,0.92697,HQ,,Upright,False
+img_024.jpg,train,mdKTRP7cIU,0.335835,0.601825,0.344797,0.428371,HQ,,End view,False
+img_024.jpg,train,Ja0T5JK4I4,0.693812,0.604634,0.322654,0.414327,HQ,,End view,False
+img_024.jpg,train,aah_NG7ppG,0.506651,0.258427,0.340579,0.435394,LQ,Occlusion,End view,False
+img_021.jpg,val,WbNzELdpnv,0.33902,0.567416,0.101074,0.325843,HQ,,Tilted,False
+img_021.jpg,val,h7eQHvxWzW,0.4422,0.556882,0.084229,0.344101,HQ,,Upright,False
+img_021.jpg,val,ciDpcRZ2QP,0.528534,0.568118,0.075806,0.324439,HQ,,Upright,False
+img_021.jpg,val,4Wt_HZwraB,0.598029,0.563901,0.084241,0.321631,HQ,,Upright,False
+img_021.jpg,val,8CfiVYc4_w,0.745423,0.565309,0.08844,0.313202,HQ,,Upright,False
+img_013.jpg,train,DiI84ZYjUa,0.097857,0.476826,0.158257,0.560393,HQ,,Upright,False
+img_013.jpg,train,9XVX7nHp1e,0.263138,0.495786,0.174177,0.528093,HQ,,Tilted,False
+img_013.jpg,train,w3Kf2odI7S,0.407348,0.506318,0.183541,0.526688,HQ,,Tilted,False
+img_013.jpg,train,xnF4QYGAry,0.552964,0.504215,0.17324,0.522474,HQ,,Upright,False
+img_013.jpg,train,sDm7l4V96a,0.697643,0.537221,0.16294,0.571633,HQ,,Upright,False
+img_013.jpg,train,hS5v80lUXp,0.848877,0.545646,0.162003,0.551966,HQ,,Upright,False
+img_013.jpg,train,yehnhzaPBC,0.955051,0.558985,0.089898,0.581466,LQ,Truncation,Upright,True
+img_007.jpg,val,w5-xCXNA_x,0.310744,0.650281,0.229635,0.103933,HQ,,Lying,False
+img_007.jpg,val,MqIyWHBinl,0.38132,0.587077,0.223315,0.087079,HQ,,Lying,False
+img_007.jpg,val,lidbrfFkHf,0.420294,0.529492,0.195927,0.073034,HQ,,Lying,False
+img_003.jpg,train,qQcJwArVwd,0.689958,0.474017,0.415028,0.400281,HQ,,Upright,False

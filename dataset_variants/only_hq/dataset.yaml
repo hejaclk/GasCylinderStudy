@@ -1,0 +1,6 @@
+# variant 'only_hq': positives whose boxes are all HQ, plus hard negatives
+train: images/train
+val: images/val
+nc: 1
+names:
+  0: gas_cylinder

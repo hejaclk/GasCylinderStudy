@@ -1,0 +1,6 @@
+# variant 'no_negatives': all positives, no negative images
+train: images/train
+val: images/val
+nc: 1
+names:
+  0: gas_cylinder

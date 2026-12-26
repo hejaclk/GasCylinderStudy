@@ -1,0 +1,6 @@
+# variant 'upright_only': positives whose boxes are all upright, plus hard negatives
+train: images/train
+val: images/val
+nc: 1
+names:
+  0: gas_cylinder

@@ -1,0 +1,6 @@
+# variant 'baseline': all training images (reference)
+train: images/train
+val: images/val
+nc: 1
+names:
+  0: gas_cylinder

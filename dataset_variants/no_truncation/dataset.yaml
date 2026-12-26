@@ -1,0 +1,6 @@
+# variant 'no_truncation': positives without any truncated box, plus hard negatives
+train: images/train
+val: images/val
+nc: 1
+names:
+  0: gas_cylinder

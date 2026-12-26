@@ -1,5 +1,5 @@
 ========================================================================
-DATASET VALIDATION REPORT  -  /var/folders/fq/tntw6v8j0159143sxs5gqwph0000gp/T/tmpdo17byqc/dataset_demo
+DATASET VALIDATION REPORT  -  /var/folders/fq/tntw6v8j0159143sxs5gqwph0000gp/T/tmpsebsqwgw/dataset_demo
 ========================================================================
 DEMO MODE - temporary copy, real dataset untouched. Planted issues:
   * tiny box             -> appended to labels/train/img_001.txt
@@ -10,19 +10,19 @@ DEMO MODE - temporary copy, real dataset untouched. Planted issues:
 SUMMARY
   Classes                  : 0 = gas_cylinder
   Total images             : 30
-  Total bounding boxes     : 74
+  Total bounding boxes     : 73
   Positive images          : 25   (at least one box)
   Negative images          : 5   (empty label file)
 
   TRAIN / VAL SPLIT
   split    images   share  positive  negative   boxes
   train        24     80%        20         4      61
-  val           6     20%         5         1      13
-  total        30    100%        25         5      74
+  val           6     20%         5         1      12
+  total        30    100%        25         5      73
 
-  Boxes per positive image : min 1, max 8, mean 2.96
-  Box sizes (COCO)         : small 1, medium 1, large 71
-  Boxes touching border    : 9   (likely truncated objects)
+  Boxes per positive image : min 1, max 8, mean 2.92
+  Box sizes (COCO)         : small 1, medium 3, large 68
+  Boxes touching border    : 11   (likely truncated objects)
 ========================================================================
 POTENTIAL ISSUES (flags)
   Extremely tiny boxes (< 20 px)                : 1  <-- WARNING
@@ -46,7 +46,7 @@ POTENTIAL ISSUES (flags)
 ERRORS: 1
   - [train] corrupt image img_003.jpg: OSError: Truncated File Read
 WARNINGS: 3
-  - [train] img_001.txt:2 extremely tiny box 2x1px (< 20px)
+  - [train] img_001.txt:2 extremely tiny box 4x3px (< 20px)
   - [train] img_002.txt lines 1&4: duplicate box coordinates
   - [train] img_004.jpg has EXIF orientation 6: viewers rotate it, so boxes may be misplaced
 ========================================================================
