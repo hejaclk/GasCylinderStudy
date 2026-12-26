@@ -1,0 +1,7 @@
+.venv/
+.DS_Store
+__pycache__/
+# regenerable: python make_variant.py
+dataset_variants/
+# regenerable: python prepare_dataset.py (downloads the originals)
+raw_images/

@@ -1,0 +1,44 @@
+<View>
+  <!-- Image to annotate -->
+  <Image name="image" value="$image" zoom="true" zoomControl="true"/>
+
+  <!-- 1) Image level, REQUIRED: the task cannot be submitted without an answer.
+          An empty label file must be a decision ("Negative"), never an accident. -->
+  <Header value="1. Does the image contain a gas cylinder?"/>
+  <Choices name="sample_type" toName="image" required="true" choice="single-radio" layout="inline">
+    <Choice value="Positive"/>
+    <Choice value="Negative"/>
+  </Choices>
+
+  <!-- 2) Positive: one tight, axis-aligned box per cylinder (rotation disabled) -->
+  <Header value="2. Positive: draw one box per gas cylinder"/>
+  <RectangleLabels name="label" toName="image" strokeWidth="3" opacity="0.25" canRotate="false">
+    <Label value="gas_cylinder" background="#8B5CF6"/>
+  </RectangleLabels>
+
+  <!-- 3) Per box (shown when a box is selected) -->
+  <View visibleWhen="region-selected">
+    <Header value="Object Quality"/>
+    <Choices name="quality" toName="image" perRegion="true" required="true" layout="inline">
+      <Choice value="HQ"/>
+      <Choice value="LQ"/>
+    </Choices>
+
+    <View visibleWhen="choice-selected" whenTagName="quality" whenChoiceValue="LQ">
+      <Header value="LQ cause (select all that apply)"/>
+      <Choices name="lq_cause" toName="image" perRegion="true" choice="multiple" layout="inline">
+        <Choice value="Occlusion"/>
+        <Choice value="Truncation"/>
+      </Choices>
+    </View>
+
+    <Header value="Pose"/>
+    <Choices name="pose" toName="image" perRegion="true" required="true" layout="inline">
+      <Choice value="Upright"/>
+      <Choice value="Lying"/>
+      <Choice value="Tilted"/>
+      <Choice value="End view"/>
+      <Choice value="Unknown"/>
+    </Choices>
+  </View>
+</View>

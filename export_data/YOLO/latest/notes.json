@@ -1,0 +1,57 @@
+{
+  "categories": [
+    {
+      "id": 0,
+      "name": "End view"
+    },
+    {
+      "id": 1,
+      "name": "High Quality"
+    },
+    {
+      "id": 2,
+      "name": "Low Quality"
+    },
+    {
+      "id": 3,
+      "name": "Lying"
+    },
+    {
+      "id": 4,
+      "name": "Negative"
+    },
+    {
+      "id": 5,
+      "name": "Occlusion"
+    },
+    {
+      "id": 6,
+      "name": "Positive"
+    },
+    {
+      "id": 7,
+      "name": "Tilted"
+    },
+    {
+      "id": 8,
+      "name": "Truncation"
+    },
+    {
+      "id": 9,
+      "name": "Unknown"
+    },
+    {
+      "id": 10,
+      "name": "Upright"
+    },
+    {
+      "id": 11,
+      "name": "gas_cylinder"
+    }
+  ],
+  "info": {
+    "year": 2026,
+    "version": "1.0",
+    "contributor": "Label Studio"
+  }
+}

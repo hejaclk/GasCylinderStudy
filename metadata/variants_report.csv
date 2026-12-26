@@ -1,0 +1,7 @@
+variant,train_images,train_positive,train_negative,train_boxes,hq_boxes,lq_boxes,val_images,val_boxes,validation,warnings,description
+baseline,24,20,4,59,40,19,6,13,PASSED,0,all training images (reference)
+only_hq,17,13,4,25,25,0,6,13,PASSED,0,"positives whose boxes are all HQ, plus hard negatives"
+random_same_size,17,13,4,40,31,9,6,13,PASSED,0,"random positives, same count as only_hq (control), plus hard negatives"
+no_truncation,18,14,4,29,27,2,6,13,PASSED,0,"positives without any truncated box, plus hard negatives"
+no_negatives,20,20,0,59,40,19,6,13,PASSED,0,"all positives, no negative images"
+upright_only,13,9,4,20,16,4,6,13,PASSED,0,"positives whose boxes are all upright, plus hard negatives"
