@@ -17,12 +17,12 @@ The script is safe to re-run: valid images that already exist are reused and
 never overwritten or re-downloaded. Images you download by hand are validated
 the same way as automatic downloads.
 """
-from __future__ import annotations
 
 import argparse
 import csv
 import hashlib
 import json
+import os
 import random
 import re
 import shutil
@@ -30,10 +30,10 @@ import sys
 import time
 from collections import defaultdict
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 from pathlib import Path
-from urllib.parse import unquote, urlparse
+from urllib.parse import unquote, urljoin, urlparse
 
 import requests
 from openpyxl import load_workbook
@@ -61,19 +61,13 @@ NEAR_DUPLICATE_MAX_DISTANCE = 10  # dHash Hamming distance (0-64) for "near dupl
 
 MAX_RETRIES = 3  # extra attempts for temporary errors (timeout, 429, 5xx)
 BACKOFF_SECONDS = 5  # wait before retry 1; doubles each retry (5, 10, 20)
-MAX_WAIT_SECONDS = 120  # if a server asks for a longer wait, give up on that image
 CONNECT_TIMEOUT = 15
 READ_TIMEOUT = 60
 WIKIMEDIA_SECONDS_BETWEEN_REQUESTS = 2.0
 DEFAULT_SECONDS_BETWEEN_REQUESTS = 1.0
 ORIGINAL_MAX_WAIT_SECONDS = 30  # first pass: do not idle when a site asks for a long wait
-FINAL_MAX_WAIT_SECONDS = 900  # last pass: wait up to this long for a rate limit to expire
+FINAL_MAX_WAIT_SECONDS = 1800  # total budget for long cooldowns shared by deferred files
 
-# Wikimedia asks scripts to use these standard thumbnail widths instead of hammering originals
-# (see https://w.wiki/GHai). A thumbnail is only used as a fallback, and only if good enough:
-FALLBACK_STANDARD_WIDTHS = [20, 40, 60, 120, 250, 330, 500, 960, 1280, 1920, 3840]
-FALLBACK_MIN_LONG_SIDE = 1280  # thumbnail accepted if its long side is at least this ...
-FALLBACK_MIN_RATIO = 0.85  # ... or at least this fraction of the original's long side
 RETRYABLE_STATUS = {429, 500, 502, 503, 504}
 USER_AGENT = "WasteerDatasetPrep/1.0 (image dataset preparation case study)"  # --contact adds contact info
 
@@ -109,6 +103,10 @@ class Record:
     sample_type: str  # "Positive" | "Negative"
     sample_category: str
     scene: str
+    original_width: int
+    original_height: int
+    original_sha256: str
+    dataset_sha256: str
     provider: str  # wikimedia | unsplash | pixabay | picryl | unknown
 
 
@@ -118,10 +116,6 @@ class Resolved:
 
     image_url: str
     sha1: str = ""  # only Wikimedia provides this; used to prove file integrity
-    tier: str = "original"  # "original" or "wikimedia_thumbnail"
-    width: int = 0  # size of the ORIGINAL file (if known)
-    height: int = 0
-    fallback: object = None  # callable returning a lower-tier Resolved (or None) when the original is rate limited
 
 
 class FetchError(Exception):
@@ -153,22 +147,19 @@ def log(message=""):
 
 
 def now_iso():
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 def write_csv(path: Path, fieldnames, rows):
     with open(path, "w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fieldnames, extrasaction="ignore")
+        writer = csv.DictWriter(handle, lineterminator="\n", fieldnames=fieldnames, extrasaction="ignore")
         writer.writeheader()
         writer.writerows(rows)
 
 
 def sha256_of(path: Path) -> str:
-    digest = hashlib.sha256()
-    with open(path, "rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+    with path.open("rb") as handle:
+        return hashlib.file_digest(handle, "sha256").hexdigest()
 
 
 # --------------------------------------------------------------------------
@@ -237,6 +228,10 @@ def read_records(excel_path: Path):
         "type": "sample type",
         "category": "sample category",
         "scene": "variety / scene",
+        "width": "original width",
+        "height": "original height",
+        "original_hash": "original sha256",
+        "dataset_hash": "dataset sha256",
     }
     missing = [label for label in wanted.values() if label not in columns]
     if missing:
@@ -259,6 +254,16 @@ def read_records(excel_path: Path):
         if sample_type not in ("positive", "negative"):
             problems.append(f"{where}: Sample type must be Positive or Negative, got '{sample_type}'")
         lic_url, lic_label, _ = extract_link(row[col["license"]])
+        width = row[col["width"]].value
+        height = row[col["height"]].value
+        original_hash = normalise(row[col["original_hash"]].value)
+        dataset_hash = normalise(row[col["dataset_hash"]].value)
+        if not all(type(value) is int and value > 0 for value in (width, height)):
+            problems.append(f"{where}: Original Width and Original Height must be positive integers")
+            continue
+        if not all(re.fullmatch(r"[0-9a-f]{64}", digest) for digest in (original_hash, dataset_hash)):
+            problems.append(f"{where}: Original SHA256 and Dataset SHA256 must each have 64 hex digits")
+            continue
         records.append(
             Record(
                 image_id=image_id,
@@ -272,6 +277,10 @@ def read_records(excel_path: Path):
                 sample_category=str(row[col["category"]].value or "").strip(),
                 scene=str(row[col["scene"]].value or "").strip(),
                 provider=detect_provider(url),
+                original_width=width,
+                original_height=height,
+                original_sha256=original_hash,
+                dataset_sha256=dataset_hash,
             )
         )
     return records, problems
@@ -330,7 +339,7 @@ def step_a_extract_urls(paths: Paths):
 # STEP B - HTTP helper with retries / rate-limit handling
 # --------------------------------------------------------------------------
 def throttle_key(url: str) -> str:
-    """Rate limits are tracked per host (upload.wikimedia.org is limited separately from thumb.wikimedia.org)."""
+    """Track rate limits separately for each host."""
     return urlparse(url).netloc.lower()
 
 
@@ -346,7 +355,7 @@ def parse_retry_after(value):
     if value.isdigit():
         return float(value)
     try:
-        return max(0.0, (parsedate_to_datetime(value) - datetime.now(timezone.utc)).total_seconds())
+        return max(0.0, (parsedate_to_datetime(value) - datetime.now(UTC)).total_seconds())
     except (TypeError, ValueError):
         return None
 
@@ -354,22 +363,24 @@ def parse_retry_after(value):
 class Fetcher:
     """requests wrapper: polite delays, limited retries, honours Retry-After."""
 
-    def __init__(self, max_retries=MAX_RETRIES, user_agent=USER_AGENT):
+    def __init__(self, max_retries=MAX_RETRIES, user_agent=USER_AGENT, max_wait=ORIGINAL_MAX_WAIT_SECONDS):
+        self.max_wait = max_wait
         self.max_retries = max_retries
         self.session = requests.Session()
         self.session.headers["User-Agent"] = user_agent
         self.next_allowed = defaultdict(float)  # per site: earliest next request time
         self.blocked = {}  # per site: (until, reason) after a very long Retry-After
 
-    def get(self, url, params=None, allow_redirects=True, max_wait=MAX_WAIT_SECONDS):
+    def get(self, url, params=None, allow_redirects=True, headers=None):
         """Return (response, attempts). Raises FetchError with a readable reason.
-        max_wait: the longest Retry-After we are willing to sit out for this call."""
+        The same wait limit applies to page requests and image downloads."""
+        max_wait = self.max_wait
         key = throttle_key(url)
         interval = request_interval(key)
-        status = None
         for attempt in range(1, self.max_retries + 2):
-            if key in self.blocked and time.monotonic() < self.blocked[key][0]:
-                remaining = self.blocked[key][0] - time.monotonic()
+            now = time.monotonic()
+            if key in self.blocked and now < self.blocked[key][0]:
+                remaining = self.blocked[key][0] - now
                 if remaining > max_wait:
                     raise FetchError(f"skipped, site is rate limiting us: {self.blocked[key][1]}",
                                      attempt - 1, 429, retry_after=remaining)
@@ -378,10 +389,11 @@ class Fetcher:
             wait_for = self.next_allowed[key] - time.monotonic()
             if wait_for > 0:
                 time.sleep(wait_for)
+            status = None
             retry_after = None
             try:
                 response = self.session.get(
-                    url, params=params, allow_redirects=allow_redirects,
+                    url, params=params, allow_redirects=allow_redirects, headers=headers,
                     timeout=(CONNECT_TIMEOUT, READ_TIMEOUT),
                 )
             except requests.Timeout:
@@ -400,13 +412,13 @@ class Fetcher:
                 reason = f"HTTP {status}"
                 retry_after = parse_retry_after(response.headers.get("Retry-After"))
 
-            if attempt > self.max_retries:
-                raise FetchError(f"{reason} (gave up after {attempt} attempts)", attempt, status)
             wait = retry_after if retry_after is not None else BACKOFF_SECONDS * 2 ** (attempt - 1)
-            if wait > max_wait:
+            if wait > max_wait and status == 429:
                 message = f"{reason}, server asked to wait {wait:.0f}s (limit {max_wait:.0f}s)"
                 self.blocked[key] = (time.monotonic() + wait, message)
                 raise FetchError(message, attempt, status, retry_after=wait)
+            if attempt > self.max_retries or wait > max_wait:
+                raise FetchError(f"{reason} (gave up after {attempt} attempts)", attempt, status)
             log(f"        {reason} - waiting {wait:.0f}s before retry {attempt}/{self.max_retries}")
             self.next_allowed[key] = max(self.next_allowed[key], time.monotonic() + wait)
         raise FetchError("unexpected retry loop exit")  # pragma: no cover
@@ -415,77 +427,80 @@ class Fetcher:
 # --------------------------------------------------------------------------
 # STEP B - turn a source PAGE url into the real image url (one function per site)
 # --------------------------------------------------------------------------
-def wikimedia_api(fetcher: Fetcher, title: str, thumb_width=None):
+def wikimedia_api(fetcher: Fetcher, title: str):
     """Query the official Commons API; returns the imageinfo dict of one file."""
     params = {"action": "query", "titles": title, "prop": "imageinfo", "iiprop": "url|size|mime|sha1",
               "redirects": 1, "format": "json"}
-    if thumb_width:
-        params["iiurlwidth"] = thumb_width
     response, _ = fetcher.get("https://commons.wikimedia.org/w/api.php", params=params)
     try:
         page = next(iter(response.json()["query"]["pages"].values()))
-    except (ValueError, KeyError, StopIteration):
+    except (ValueError, KeyError, TypeError, AttributeError, StopIteration):
         raise FetchError("unexpected answer from the Wikimedia API")
-    if "missing" in page or "imageinfo" not in page:
+    if not isinstance(page, dict) or not page.get("imageinfo") or "missing" in page:
         raise FetchError("file does not exist on Wikimedia Commons (deleted or renamed)", status=404)
-    return page["imageinfo"][0]
+    entries = page["imageinfo"]
+    if not isinstance(entries, list) or not isinstance(entries[0], dict):
+        raise FetchError("unexpected image details from the Wikimedia API")
+    return entries[0]
 
 
 def resolve_wikimedia(fetcher: Fetcher, page_url: str) -> Resolved:
-    """Original file url (+ sha1 for verification) and, as a fallback, a standard-size thumbnail."""
     path = urlparse(page_url).path
     title = unquote(path.split("/wiki/", 1)[1]) if "/wiki/" in path else ""
     if not title.lower().startswith("file:"):
         raise FetchError("not a Wikimedia Commons 'File:' page URL")
     info = wikimedia_api(fetcher, title)
-    width, height = info.get("width", 0), info.get("height", 0)
-
-    def thumbnail_fallback():
-        """Largest standard thumbnail that is still good enough, else None."""
-        usable = [w for w in FALLBACK_STANDARD_WIDTHS if w < width]
-        if not usable:
-            return None  # original is smaller than the smallest standard thumbnail
-        wanted = max(usable)
-        thumb_w = wanted
-        thumb_h = round(height * wanted / width)
-        long_side, original_long = max(thumb_w, thumb_h), max(width, height)
-        if long_side < FALLBACK_MIN_LONG_SIDE and long_side / original_long < FALLBACK_MIN_RATIO:
-            return None  # would be a real quality loss: do not accept silently
-        thumb = wikimedia_api(fetcher, title, thumb_width=wanted)
-        thumb_url = thumb.get("thumburl", "")
-        if not thumb_url or "thumbnail_unscaled" in thumb_url:
-            return None
-        return Resolved(thumb_url, tier="wikimedia_thumbnail", width=width, height=height)
-
-    return Resolved(info["url"].split("?")[0], sha1=info.get("sha1", ""), width=width, height=height,
-                    fallback=thumbnail_fallback)
+    if not info.get("sha1") or not info.get("url"):
+        raise FetchError("Wikimedia did not provide a verifiable original")
+    return Resolved(info["url"], sha1=info["sha1"])
 
 
 def resolve_unsplash(fetcher: Fetcher, page_url: str) -> Resolved:
     """Use Unsplash's official download endpoint; it redirects to the full-size file."""
     slug = urlparse(page_url).path.rstrip("/").split("/")[-1]
     photo_id = slug[-11:]  # Unsplash photo ids are always 11 characters
-    if len(photo_id) != 11:
+    if not re.fullmatch(r"[A-Za-z0-9_-]{11}", photo_id):
         raise FetchError("could not read the Unsplash photo id from the URL")
-    response, _ = fetcher.get(
-        f"https://unsplash.com/photos/{photo_id}/download?force=true", allow_redirects=False
-    )
-    location = response.headers.get("Location", "")
-    if not (300 <= response.status_code < 400 and urlparse(location).netloc == "images.unsplash.com"):
-        raise FetchError(f"Unsplash download endpoint gave HTTP {response.status_code} without an image redirect")
-    return Resolved(location)
+    access_key = os.environ.get("UNSPLASH_ACCESS_KEY")
+    if access_key:
+        response, _ = fetcher.get(
+            f"https://api.unsplash.com/photos/{photo_id}/download",
+            headers={"Authorization": f"Client-ID {access_key}"}, allow_redirects=False,
+        )
+        try:
+            location = response.json()["url"]
+            target = urlparse(location)
+        except (ValueError, KeyError, TypeError, AttributeError):
+            raise FetchError("Unsplash API did not return a download URL")
+        if target.scheme != "https" or target.hostname not in {"images.unsplash.com", "image.unsplash.com"}:
+            raise FetchError("Unexpected Unsplash API download host")
+        return Resolved(location)
+
+    url = f"https://unsplash.com/photos/{photo_id}/download?force=true"
+    for _ in range(4):
+        response, _ = fetcher.get(url, allow_redirects=False)
+        location = urljoin(url, response.headers.get("Location", ""))
+        target = urlparse(location)
+        if response.is_redirect and target.scheme == "https":
+            if target.hostname == "images.unsplash.com":
+                return Resolved(location)
+            if target.hostname == "unsplash.com" and target.path.startswith("/photos/"):
+                url = location
+                continue
+        raise FetchError(f"Unsplash HTTP {response.status_code}: no original image redirect "
+                         "(browser verification may be required)")
+    raise FetchError("Unsplash redirect limit reached")
 
 
 def resolve_manual_only(label):
-    """Pixabay / PICRYL: Cloudflare bot protection (and, for Pixabay, a login for originals).
-    We do not bypass this. One request is made only to report the real reason."""
+    """Report source access errors without substituting previews."""
 
     def resolver(fetcher: Fetcher, page_url: str) -> Resolved:
         try:
             fetcher.get(page_url)
         except FetchError as exc:
             raise FetchError(
-                f"{label} page not accessible for scripts ({exc.reason}, bot protection) - download manually",
+                f"{label} page not accessible for scripts ({exc.reason}) - download manually",
                 exc.attempts, exc.status,
             )
         raise FetchError(
@@ -522,7 +537,7 @@ def dhash(image: Image.Image) -> str:
 
 
 def hamming(hash_a: str, hash_b: str) -> int:
-    return bin(int(hash_a, 16) ^ int(hash_b, 16)).count("1")
+    return (int(hash_a, 16) ^ int(hash_b, 16)).bit_count()
 
 
 def inspect_image(path: Path) -> dict:
@@ -558,9 +573,11 @@ def find_existing(raw_dir: Path, filename: str):
     return "absent", None
 
 
-def fetch_image_bytes(fetcher: Fetcher, resolved: Resolved, max_wait):
+def fetch_image_bytes(fetcher: Fetcher, resolved: Resolved):
     """GET the image url and make sure we really received an image. Returns (bytes, attempts)."""
-    response, attempts = fetcher.get(resolved.image_url, max_wait=max_wait)
+    response, attempts = fetcher.get(resolved.image_url, allow_redirects=False)
+    if response.status_code != 200:
+        raise FetchError(f"Expected original file, received HTTP {response.status_code}", attempts)
     content_type = response.headers.get("Content-Type", "").split(";")[0].strip().lower()
     if not content_type.startswith("image/"):
         raise FetchError(f"response is not an image (Content-Type: {content_type or 'missing'})", attempts)
@@ -570,13 +587,8 @@ def fetch_image_bytes(fetcher: Fetcher, resolved: Resolved, max_wait):
     return data, attempts
 
 
-def download_one(fetcher: Fetcher, record: Record, raw_dir: Path, max_wait=ORIGINAL_MAX_WAIT_SECONDS,
-                 allow_fallback=True) -> dict:
-    """Download a single image. Returns a result dict; never raises.
-
-    Order: original file first. If the site rate-limits the original (HTTP 429) and a good-enough
-    fallback exists (Wikimedia standard thumbnail), use it and label it clearly in the report.
-    Otherwise the image is marked 'deferred' so a later pass can wait for the limit to expire."""
+def download_one(fetcher: Fetcher, record: Record, raw_dir: Path) -> dict:
+    """Save only a byte-for-byte match for the original from the recorded source."""
     result = {"status": "failed", "resolved_image_url": "", "attempts": 0, "bytes": 0, "error": "",
               "quality_tier": "", "original_size": "", "deferred": False}
     temp_path = raw_dir / (record.filename + ".part")
@@ -584,31 +596,35 @@ def download_one(fetcher: Fetcher, record: Record, raw_dir: Path, max_wait=ORIGI
         resolver = RESOLVERS.get(record.provider)
         if resolver is None:
             raise FetchError(f"unsupported source website: {urlparse(record.source_url).netloc}")
+        # Avoid repeating the Commons metadata request while its file host is blocked.
+        if record.provider == "wikimedia" and "upload.wikimedia.org" in fetcher.blocked:
+            until, reason = fetcher.blocked["upload.wikimedia.org"]
+            remaining = until - time.monotonic()
+            if remaining > 0:
+                raise FetchError(f"Wikimedia cooldown active: {reason}", 0, 429, retry_after=remaining)
         resolved = resolver(fetcher, record.source_url)
-        if resolved.width:
-            result["original_size"] = f"{resolved.width}x{resolved.height}"
-        try:
-            data, attempts = fetch_image_bytes(fetcher, resolved, max_wait)
-        except FetchError as original_error:
-            fallback = (resolved.fallback() if (allow_fallback and original_error.status == 429 and resolved.fallback)
-                        else None)
-            if fallback is None:
-                result["deferred"] = original_error.status == 429
-                raise
-            log(f"        original rate limited ({original_error.reason}); using {fallback.tier}")
-            resolved = fallback
-            data, attempts = fetch_image_bytes(fetcher, resolved, max_wait)
-        result["resolved_image_url"] = resolved.image_url
-        result["quality_tier"] = resolved.tier
+        result["original_size"] = f"{record.original_width}x{record.original_height}"
+        data, attempts = fetch_image_bytes(fetcher, resolved)
+        result["resolved_image_url"] = resolved.image_url.split("?", 1)[0]
+        if hashlib.sha256(data).hexdigest() != record.original_sha256:
+            raise FetchError("SHA-256 differs from the recorded original. File rejected.", attempts)
         result["attempts"] = attempts
 
         temp_path.write_bytes(data)
         check = inspect_image(temp_path)
         if not check["ok"]:
             raise FetchError(f"downloaded file is not a valid image ({check['error']})", attempts)
-        temp_path.replace(raw_dir / record.filename)  # only now does the final filename appear
-        result.update(status="downloaded", bytes=len(data), deferred=False)
+        if (check["width"], check["height"]) != (record.original_width, record.original_height):
+            raise FetchError("Image dimensions differ from the workbook", attempts)
+        destination = raw_dir / record.filename
+        if destination.exists():
+            with Image.open(destination) as existing:
+                if check["width"] < existing.width or check["height"] < existing.height:
+                    raise FetchError("Original has smaller dimensions. Existing file preserved.", attempts)
+        temp_path.replace(destination)
+        result.update(status="downloaded", quality_tier="original", bytes=len(data), deferred=False)
     except FetchError as exc:
+        result["deferred"] = exc.status == 429 and exc.retry_after is not None
         result.update(error=exc.reason, attempts=max(result["attempts"], exc.attempts))
     finally:
         if temp_path.exists():
@@ -616,22 +632,21 @@ def download_one(fetcher: Fetcher, record: Record, raw_dir: Path, max_wait=ORIGI
     return result
 
 
-def load_previous_report(paths: Paths):
-    """Remember from an earlier run which files are thumbnails (so they can be upgraded later)."""
-    path = paths.metadata / "download_report.csv"
-    if not path.exists():
-        return {}
-    with open(path, newline="", encoding="utf-8") as handle:
-        return {row["filename"]: row for row in csv.DictReader(handle)}
-
-
 def step_b_acquire(paths: Paths, records, download_enabled: bool, user_agent=USER_AGENT,
                    final_max_wait=FINAL_MAX_WAIT_SECONDS, upgrade_originals=False):
-    fetcher = Fetcher(user_agent=user_agent)
-    previous = load_previous_report(paths)
+    fetcher = Fetcher(user_agent=user_agent, max_wait=min(ORIGINAL_MAX_WAIT_SECONDS, final_max_wait))
     report = []
     deferred = []  # rows that only failed because the ORIGINAL file is rate limited
     log(f"STEP B  acquiring {len(records)} images into raw_images/")
+
+    def acquire(record, row, upgrading):
+        result = download_one(fetcher, record, paths.raw)
+        retry = result.pop("deferred")
+        result["attempts"] += row["attempts"]
+        row.update(result)
+        if upgrading and row["status"] == "downloaded":
+            row["status"] = "upgraded_to_original"
+        return retry
 
     def show(index, record, row):
         tier = f" [{row['quality_tier']}]" if row.get("quality_tier") and row["quality_tier"] != "original" else ""
@@ -647,47 +662,54 @@ def step_b_acquire(paths: Paths, records, download_enabled: bool, user_agent=USE
         }
         state, other_name = find_existing(paths.raw, record.filename)
         if state == "exact":
-            size = (paths.raw / record.filename).stat().st_size
-            earlier = previous.get(record.filename)
-            known = earlier is not None and earlier.get("bytes") == str(size)  # same file as last run
-            row.update(status="already_present", bytes=size,
-                       quality_tier=earlier["quality_tier"] if known and earlier.get("quality_tier") else "existing_file",
-                       original_size=earlier.get("original_size", "") if known else "")
-            if upgrade_originals and download_enabled and row["quality_tier"] == "wikimedia_thumbnail":
-                log(f"        {record.image_id}: replacing thumbnail by the original (may wait for rate limits)")
-                result = download_one(fetcher, record, paths.raw, max_wait=final_max_wait, allow_fallback=False)
-                result.pop("deferred")
-                if result["status"] == "downloaded":
-                    row.update(result)
-                    row["status"] = "upgraded_to_original"
-                else:  # the thumbnail stays untouched
-                    row["error"] = f"original not available yet, thumbnail kept ({result['error']})"
+            path = paths.raw / record.filename
+            digest = sha256_of(path)
+            row["original_size"] = f"{record.original_width}x{record.original_height}"
+            if digest == record.original_sha256:
+                with Image.open(path) as image:
+                    if image.size != (record.original_width, record.original_height):
+                        row.update(status="failed", error="Image dimensions differ from the workbook")
+                    else:
+                        row.update(status="already_present", bytes=path.stat().st_size, quality_tier="original")
+            elif digest == record.dataset_sha256:
+                if upgrade_originals and download_enabled and record.provider == "wikimedia":
+                    if acquire(record, row, True):
+                        deferred.append((index, record, row, True))
+                else:
+                    row.update(status="already_present", bytes=path.stat().st_size, quality_tier="dataset_copy")
+            else:
+                row.update(status="failed", error="Existing file does not match the recorded original "
+                           "or labeled dataset. Move it aside and retry.")
         elif state == "name_mismatch":
             row["status"] = "name_mismatch"
             row["error"] = (f"found '{other_name}' but Excel requires '{record.filename}' - "
                             "rename the file (not downloading again to avoid overwriting it)")
         elif not download_enabled:
             row.update(status="missing", error="download skipped (--no-download)")
-        else:
-            result = download_one(fetcher, record, paths.raw)
-            if result.pop("deferred"):
-                deferred.append((index, record, row))
-            row.update(result)
+        elif acquire(record, row, False):
+            deferred.append((index, record, row, False))
         row["timestamp"] = now_iso()
         show(index, record, row)
         report.append(row)
 
-    if deferred and final_max_wait > 0:
-        # Originals are rate limited and no good-enough fallback exists. Wait once for the limit to expire.
-        remaining = [r for r in (fetcher.blocked[k][0] - time.monotonic() for k in fetcher.blocked)]
-        wait = max(remaining) if remaining else 0
-        if 0 < wait <= final_max_wait:
-            log(f"        {len(deferred)} image(s) need the original file; waiting {wait:.0f}s "
-                f"for the Wikimedia limit to reset (Ctrl+C aborts)")
-        for index, record, row in deferred:
-            result = download_one(fetcher, record, paths.raw, max_wait=final_max_wait)
-            result.pop("deferred")
-            row.update(result)
+    # A provider may allow only part of the batch before imposing another cooldown.
+    budget = final_max_wait
+    for _ in range(MAX_RETRIES):
+        if not deferred or budget <= 0:
+            break
+        now = time.monotonic()
+        wait = max((until - now for until, _ in fetcher.blocked.values()), default=0)
+        if wait > budget:
+            log(f"        Cooldown exceeds remaining wait budget ({budget:.0f}s).")
+            break
+        if wait > 0:
+            log(f"        Waiting {wait:.0f}s before retrying {len(deferred)} original(s)")
+            time.sleep(wait)
+            budget -= wait
+        pending, deferred = deferred, []
+        for index, record, row, upgrading in pending:
+            if acquire(record, row, upgrading):
+                deferred.append((index, record, row, upgrading))
             row["timestamp"] = now_iso()
             show(index, record, row)
     return report
@@ -876,8 +898,12 @@ def build_manual_list(records, report):
         row = by_filename[r.filename]
         if row["status"] in ("downloaded", "already_present", "upgraded_to_original"):
             continue
-        action = f"Download the image manually and save it as raw_images/{r.filename} (exact name, same capitalisation)."
-        if row["status"] == "invalid_existing":
+        action = f"Save the original from the listed source as raw_images/{r.filename}."
+        if "HTTP 429" in row["error"]:
+            action = "Wait for the rate limit to reset, then rerun prepare_dataset.py."
+        elif row["status"] == "failed" and "Existing file" in row["error"]:
+            action = "Review the existing file before replacing it."
+        elif row["status"] == "invalid_existing":
             action = f"Replace the corrupt file raw_images/{r.filename} with a valid download (same filename)."
         elif row["status"] == "name_mismatch":
             action = "Rename the existing file to the exact name from Excel."
@@ -912,17 +938,18 @@ def main():
     parser.add_argument("--near-threshold", type=int, default=NEAR_DUPLICATE_MAX_DISTANCE,
                         help="dHash distance up to which two images count as near-duplicates")
     parser.add_argument("--max-wait", type=int, default=FINAL_MAX_WAIT_SECONDS,
-                        help="seconds the script may wait once for a rate limit to expire so that an original "
-                             "file can still be downloaded (0 = never wait; default 900)")
+                        help="total seconds for shared cooldowns across up to three retry rounds "
+                             "(0 disables retries, default 1800)")
     parser.add_argument("--upgrade-originals", action="store_true",
-                        help="replace Wikimedia thumbnails from earlier runs by the full-resolution originals; "
-                             "waits for rate limits (can take 10-30 minutes); a thumbnail is only replaced "
-                             "after the original was downloaded and verified")
+                        help="replace known labeled Wikimedia copies only with verified originals")
     parser.add_argument("--contact", default="",
                         help="optional contact (e-mail or URL) added to the User-Agent; Wikimedia recommends it")
     parser.add_argument("--project-dir", default=str(Path(__file__).resolve().parent),
                         help="project folder (default: folder of this script)")
     args = parser.parse_args()
+
+    if args.max_wait < 0:
+        parser.error("--max-wait must be nonnegative")
 
     # set up the project folders
     paths = Paths(Path(args.project_dir).resolve())
@@ -944,7 +971,7 @@ def main():
     for name, notes in flagged.items():
         log(f"        ! {name}: {'; '.join(notes)}")
     if not flagged:
-        log("        no problems found")
+        log(f"        {len(checks)} available image(s) checked, no integrity problems")
 
     # step E: find exact and near-duplicate images
     log("STEP E  duplicate detection (SHA-256 + dHash)")
@@ -1062,9 +1089,7 @@ def main():
         "downloaded_now": counts["downloaded"],
         "existing_verified": sum(1 for row in report if row["status"] == "already_present"),
         "upgraded_to_original": sum(1 for row in report if row["status"] == "upgraded_to_original"),
-        "wikimedia_thumbnails_in_dataset": sum(
-            1 for row in report if row.get("quality_tier") == "wikimedia_thumbnail"
-            and checks.get(row["filename"], {}).get("ok")),
+        "existing_dataset_copies": sum(row["quality_tier"] == "dataset_copy" for row in report),
         "failed_or_missing": len(manual_rows),
         "verified_images": len(acquired_ok),
         "positive_verified": sum(r.sample_type == "Positive" for r in acquired_ok),
@@ -1087,9 +1112,8 @@ def main():
     log(f"Total expected images       : {summary['expected_images']}")
     log(f"Downloaded in this run      : {summary['downloaded_now']}")
     log(f"Existing verified images    : {summary['existing_verified']}")
-    log(f"Upgraded thumbnail->original: {summary['upgraded_to_original']}")
-    log(f"Wikimedia thumbnails in use : {summary['wikimedia_thumbnails_in_dataset']}"
-        "  (run with --upgrade-originals to replace them by the original files)")
+    log(f"Upgraded copies to originals: {summary['upgraded_to_original']}")
+    log(f"Existing labeled copies     : {summary['existing_dataset_copies']}")
     log(f"Failed / missing images     : {summary['failed_or_missing']}  -> metadata/manual_downloads.csv")
     log(f"Verified positive / negative: {summary['positive_verified']} / {summary['negative_verified']}"
         f"  (expected {EXPECTED_POSITIVE} / {EXPECTED_NEGATIVE})")
@@ -1103,9 +1127,15 @@ def main():
         log(f"Train / val split           : {split_status}")
     if unexpected:
         log(f"Unexpected files in raw_images/: {unexpected}")
+    if manual_rows:
+        log("\nINCOMPLETE - no substitute images were downloaded. Review metadata/manual_downloads.csv")
     for row in manual_rows:
-        log(f"  MANUAL: {row['image_id']} {row['filename']} - {row['error_reason']}")
+        log(f"  FAILED: {row['image_id']} {row['filename']} - {row['error_reason']}")
+        log(f"          {row['action_needed']}")
+        log(f"          {row['source_url']}")
     log("Details: metadata/run_summary.json, manifest.csv, download_report.csv")
+    if blockers:
+        sys.exit(1)
 
 
 if __name__ == "__main__":

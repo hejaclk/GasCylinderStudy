@@ -6,7 +6,7 @@ import_labels.py - bring a Label Studio YOLO export into the dataset.
 
 Why this step exists:
     Label Studio 1.13 treats the per-box attributes (Object Quality, Pose) as extra
-    "classes" in its YOLO export, so gas_cylinder gets class 9 instead of 0.
+    "classes" in its YOLO export, so gas_cylinder may have a nonzero class ID.
     This script maps classes BY NAME, never by position, and stops on anything unexpected.
 
 What it does:
@@ -19,11 +19,11 @@ What it does:
 
 Nothing is written if any check fails. Existing label files are only replaced with --overwrite.
 """
-from __future__ import annotations
 
 import argparse
 import csv
 import hashlib
+import re
 import sys
 import tempfile
 import zipfile
@@ -35,8 +35,14 @@ ROOT = Path(__file__).resolve().parent
 SPLITS = ("train", "val")
 
 
+def original_name(filename: str) -> str:
+    """Strip the upload ID that Label Studio adds to project image names."""
+    return re.sub(r"^[0-9a-fA-F]{8}-(?=img_\d+\.jpg$)", "", filename)
+
+
 def sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    with path.open("rb") as handle:
+        return hashlib.file_digest(handle, "sha256").hexdigest()
 
 
 def open_export(source: Path, workdir: Path) -> Path:
@@ -99,11 +105,15 @@ def main():
 
         # check every exported label file
         for label_path in sorted(label_dir.glob("*.txt")):
-            image_name = label_path.stem + ".jpg"
+            exported_name = label_path.stem + ".jpg"
+            image_name = original_name(exported_name)
+            if image_name in planned:
+                problems.append(f"Multiple label files for {image_name}")
+                continue
             if image_name not in images:
                 problems.append(f"{label_path.name}: no image '{image_name}' in dataset/images")
                 continue
-            exported_image = export / "images" / image_name
+            exported_image = export / "images" / exported_name
             if exported_image.exists() and sha256(exported_image) != sha256(
                     ROOT / "dataset" / "images" / images[image_name] / image_name):
                 problems.append(f"{image_name}: exported image differs from the dataset image")
@@ -131,7 +141,7 @@ def main():
                 if not all(0.0 <= v <= 1.0 for v in (x, y, w, h)) or w <= 0 or h <= 0:
                     problems.append(f"{where}: coordinates outside [0, 1] or zero size: {raw!r}")
                     continue
-                lines.append(f"{NEW_CLASS_ID} {x:.6f} {y:.6f} {w:.6f} {h:.6f}")
+                lines.append(" ".join([str(NEW_CLASS_ID), *parts[1:]]))
 
             # positives need boxes, negatives must have none
             sample_type = sample_types.get(image_name, "")

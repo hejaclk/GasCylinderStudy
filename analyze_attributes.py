@@ -2,7 +2,7 @@
 """
 analyze_attributes.py - read the per-box attributes from the Label Studio JSON export.
 
-    python analyze_attributes.py metadata/labelstudio_export.json
+    python analyze_attributes.py export_data/JSON/latest.json
 
 YOLO labels only store class + box, so Object Quality / LQ cause / Pose live in the
 Label Studio JSON export. This script:
@@ -14,7 +14,6 @@ Label Studio JSON export. This script:
         * Truncation selected  <->  box touches the image border
         * no rotated boxes (guideline: axis-aligned)
 """
-from __future__ import annotations
 
 import csv
 import json
@@ -22,7 +21,10 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+from import_labels import original_name
+
 ROOT = Path(__file__).resolve().parent
+QUALITY_NAMES = {"High Quality": "HQ", "Low Quality": "LQ"}
 BORDER = 0.5  # percent; Label Studio stores box coordinates in percent of the image
 IMAGE_LEVEL_CHOICE = "sample_type"  # name of the required Positive/Negative question (labelstudio/labeling_config.xml)
 
@@ -40,11 +42,14 @@ def main():
     # load the Label Studio JSON export
     tasks = json.loads(Path(sys.argv[1]).expanduser().read_text(encoding="utf-8"))
     rows, issues, image_rows = [], [], []
-    excel_types = load_excel_sample_types()
+    manifest = load_manifest()
 
     # go through every labeled image
     for task in tasks:
         split, image = split_and_name(task["data"].get("image", ""))
+        image = original_name(image)
+        record = manifest.get(image, {})
+        split = record.get("split") or split
         annotations = [a for a in task.get("annotations", []) if not a.get("was_cancelled")]
         if not annotations:
             issues.append(f"{image}: no submitted annotation")
@@ -69,7 +74,7 @@ def main():
         # count the boxes for the image-level check
         n_boxes = sum(1 for r in regions.values() if "box" in r)
         image_rows.append({"image": image, "split": split, "annotator_answer": answer or "(not answered)",
-                           "boxes": n_boxes, "excel_sample_type": excel_types.get(image, "(unknown)")})
+                           "boxes": n_boxes, "excel_sample_type": record.get("sample_type", "(unknown)")})
 
         # check each box and its attributes
         for region_id, region in regions.items():
@@ -77,7 +82,7 @@ def main():
             if box is None:
                 issues.append(f"{image}: attributes without a box (region {region_id})")
                 continue
-            quality = region["choices"].get("quality", [])
+            quality = [QUALITY_NAMES.get(q, q) for q in region["choices"].get("quality", [])]
             causes = region["choices"].get("lq_cause", [])
             pose = region["choices"].get("pose", [])
             x, y, w, h = box["x"], box["y"], box["width"], box["height"]
@@ -112,7 +117,7 @@ def main():
     # save the per-box attributes as a CSV
     out = ROOT / "metadata" / "box_attributes.csv"
     with open(out, "w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(rows[0].keys()) if rows else ["image"])
+        writer = csv.DictWriter(handle, lineterminator="\n", fieldnames=list(rows[0].keys()) if rows else ["image"])
         writer.writeheader()
         writer.writerows(rows)
 
@@ -138,7 +143,7 @@ def main():
     image_issues = check_image_level(image_rows)
     image_out = ROOT / "metadata" / "image_level_check.csv"
     with open(image_out, "w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=["image", "split", "annotator_answer", "boxes",
+        writer = csv.DictWriter(handle, lineterminator="\n", fieldnames=["image", "split", "annotator_answer", "boxes",
                                                     "excel_sample_type", "status"])
         writer.writeheader()
         writer.writerows(image_rows)
@@ -150,13 +155,13 @@ def main():
         print(f"  - {issue}")
 
 
-def load_excel_sample_types() -> dict:
-    """Sample type per image from the dataset manifest (built from the Excel sheet)."""
+def load_manifest() -> dict:
+    """Look up the split and sample type by original filename."""
     manifest = ROOT / "metadata" / "manifest.csv"
     if not manifest.exists():
         return {}
     with open(manifest, newline="", encoding="utf-8") as handle:
-        return {row["filename"]: row["sample_type"] for row in csv.DictReader(handle)}
+        return {row["filename"]: row for row in csv.DictReader(handle)}
 
 
 def check_image_level(image_rows) -> list:

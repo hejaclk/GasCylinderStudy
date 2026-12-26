@@ -25,7 +25,6 @@ Variants (each answers one question)
   no_negatives       all positives, no negative images                   do hard negatives reduce false alarms?
   upright_only       positives whose boxes are ALL upright               does an upright-only model miss lying / end-view?
 """
-from __future__ import annotations
 
 import argparse
 import csv
@@ -192,7 +191,7 @@ def main():
     fields = ["variant", "train_images", "train_positive", "train_negative", "train_boxes", "hq_boxes",
               "lq_boxes", "val_images", "val_boxes", "validation", "warnings", "description"]
     with open(report_path, "w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore")
+        writer = csv.DictWriter(handle, lineterminator="\n", fieldnames=fields, extrasaction="ignore")
         writer.writeheader()
         writer.writerows(rows)
     print(f"\nReport: {report_path.relative_to(ROOT)}   Variants: {out_dir.relative_to(ROOT)}/")

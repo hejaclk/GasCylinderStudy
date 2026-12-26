@@ -37,7 +37,6 @@ is never modified.
 
 Only the Python standard library and Pillow are needed.
 """
-from __future__ import annotations
 
 import argparse
 import hashlib
@@ -180,7 +179,9 @@ def validate(dataset: Path, min_box_px: float, dup_iou: float):
         for stem, img_path in images.items():
             stats[split]["images"] += 1
             # fingerprint the image to find duplicates and leakage later
-            hashes[hashlib.sha256(img_path.read_bytes()).hexdigest()].append(f"{split}/{img_path.name}")
+            with img_path.open("rb") as handle:
+                digest = hashlib.file_digest(handle, "sha256").hexdigest()
+            hashes[digest].append(f"{split}/{img_path.name}")
 
             # 2) image integrity: open AND fully decode
             width, height, err, orientation = check_image(img_path)
