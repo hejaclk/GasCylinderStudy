@@ -4,7 +4,7 @@
     "0": "gas_cylinder"
   },
   "total_images": 30,
-  "total_boxes": 71,
+  "total_boxes": 73,
   "positive_images": 25,
   "negative_images": 5,
   "splits": {
@@ -12,29 +12,29 @@
       "images": 24,
       "positive": 20,
       "negative": 4,
-      "boxes": 59
+      "boxes": 60
     },
     "val": {
       "images": 6,
       "positive": 5,
       "negative": 1,
-      "boxes": 12
+      "boxes": 13
     }
   },
   "boxes_per_class": {
-    "gas_cylinder": 71
+    "gas_cylinder": 73
   },
   "boxes_per_positive_image": {
     "min": 1,
     "max": 8,
-    "mean": 2.84
+    "mean": 2.92
   },
   "box_sizes_coco": {
     "small": 0,
     "medium": 3,
-    "large": 68
+    "large": 70
   },
-  "boxes_touching_image_border": 11,
+  "boxes_touching_image_border": 10,
   "settings": {
     "min_box_px": 20,
     "dup_iou": 0.9

@@ -1,5 +1,5 @@
 ========================================================================
-DATASET VALIDATION REPORT  -  /var/folders/fq/tntw6v8j0159143sxs5gqwph0000gp/T/tmpmg1zj3q6/dataset_demo
+DATASET VALIDATION REPORT  -  /var/folders/fq/tntw6v8j0159143sxs5gqwph0000gp/T/tmpeb2mwh4p/dataset_demo
 ========================================================================
 DEMO MODE - temporary copy, real dataset untouched. Planted issues:
   * tiny box             -> appended to labels/train/img_001.txt
@@ -10,19 +10,19 @@ DEMO MODE - temporary copy, real dataset untouched. Planted issues:
 SUMMARY
   Classes                  : 0 = gas_cylinder
   Total images             : 30
-  Total bounding boxes     : 73
+  Total bounding boxes     : 75
   Positive images          : 25   (at least one box)
   Negative images          : 5   (empty label file)
 
   TRAIN / VAL SPLIT
   split    images   share  positive  negative   boxes
-  train        24     80%        20         4      61
-  val           6     20%         5         1      12
-  total        30    100%        25         5      73
+  train        24     80%        20         4      62
+  val           6     20%         5         1      13
+  total        30    100%        25         5      75
 
-  Boxes per positive image : min 1, max 8, mean 2.92
-  Box sizes (COCO)         : small 1, medium 3, large 68
-  Boxes touching border    : 11   (likely truncated objects)
+  Boxes per positive image : min 1, max 8, mean 3.0
+  Box sizes (COCO)         : small 1, medium 3, large 70
+  Boxes touching border    : 10   (likely truncated objects)
 ========================================================================
 POTENTIAL ISSUES (flags)
   Extremely tiny boxes (< 20 px)                : 1  <-- WARNING
