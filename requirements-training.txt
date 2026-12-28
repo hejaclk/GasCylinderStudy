@@ -1,0 +1,4 @@
+-r requirements.txt
+ultralytics==8.4.264
+torch==2.16.0
+torchvision==0.29.2

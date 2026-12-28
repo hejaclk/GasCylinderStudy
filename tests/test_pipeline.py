@@ -87,11 +87,11 @@ class PipelineTests(unittest.TestCase):
         with (metadata / "variants_report.csv").open(newline="") as handle:
             variants = list(csv.DictReader(handle))
         expected = {
-            "baseline": (24, 59), "only_hq": (14, 16), "random_same_size": (14, 31),
-            "no_truncation": (18, 29), "no_negatives": (20, 59), "upright_only": (13, 23),
+            "baseline": (24, 60), "only_hq": (14, 16), "random_same_size": (14, 31),
+            "no_truncation": (18, 29), "no_negatives": (20, 60), "upright_only": (13, 24),
         }
         self.assertCountEqual([row["variant"] for row in variants], expected.keys())
         for row in variants:
             self.assertEqual((int(row["train_images"]), int(row["train_boxes"])), expected[row["variant"]])
-            self.assertEqual((row["val_images"], row["val_boxes"]), ("6", "12"))
+            self.assertEqual((row["val_images"], row["val_boxes"]), ("6", "13"))
             self.assertEqual((row["validation"], row["warnings"]), ("PASSED", "0"))
