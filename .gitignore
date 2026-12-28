@@ -4,3 +4,8 @@
 __pycache__/
 # regenerable: python make_variant.py
 # regenerable: python prepare_dataset.py (downloads the originals)
+# Local training environment and generated model files
+.yolo/
+training/.pt
+training/runs/
+training/.log
